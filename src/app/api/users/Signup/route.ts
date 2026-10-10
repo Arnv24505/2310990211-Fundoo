@@ -49,7 +49,7 @@ export async function POST(request: NextRequest){
         const existingUser = await User.findOne({
             $or:[
                 {
-                    email: email.tolowerCase(),
+                    email: email.toLowerCase(),
                 },
                 {
                     username,
@@ -82,7 +82,7 @@ export async function POST(request: NextRequest){
     
         const newUser = new User({
             username,
-            email: email.tolowerCase(),
+            email: email.toLowerCase(),
             password: hashedPassword
         })
     

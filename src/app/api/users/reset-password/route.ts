@@ -69,7 +69,7 @@ export async function POST(request:NextRequest) {
     logger.info(
       "Password reset successfully",
       {
-        userId: user.Id.toString(),
+        userId: user._id.toString(),
       }
     )
 

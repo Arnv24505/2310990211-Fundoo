@@ -55,13 +55,27 @@ export function verifyRefreshToken(token: string){
 }
 
 export function getUserIdFromRequest(request: NextRequest){
-    const token = request.cookies.get("token")?.value
+    const authorization = request.headers.get("authorization");
 
-    if(!token){
-        throw new Error("Authentication required")
+    const bearerToken =
+        authorization?.startsWith("Bearer ")
+            ? authorization.slice(7)
+            : authorization;
+
+    const token =
+        bearerToken ||
+        request.cookies.get("accessToken")?.value ||
+        request.cookies.get("token")?.value;
+
+    if (!token) {
+        throw new Error("Authentication required");
     }
 
     const decoded = verifyAccessToken(token);
+
+    if (!decoded?.id) {
+    throw new Error("Invalid token payload");
+  }
 
     return decoded.id
 }

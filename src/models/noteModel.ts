@@ -15,7 +15,7 @@ const noteSchema = new mongoose.Schema({
     userId:{
         type: mongoose.Schema.Types.ObjectId,
         ref: "users",
-        requires: true
+        required: true
     },
 
     isArchived:{
@@ -28,24 +28,25 @@ const noteSchema = new mongoose.Schema({
         default: false
     },
 
-    collaborators: [
+    labels: [
         {
-            type: mongoose.Schema.Types.ObjectId,
+            type: [String],
             ref: "Label"
         },
     ],
 
-    labels: [
+    collaborators: [
         {
             type: mongoose.Schema.Types.ObjectId,
-            ref: "Label"
+            ref: "User"
         },
     ],
+
 },
 {
     timestamps: true,
 })
 
-const Note = mongoose.models.Note || mongoose.model("Node", noteSchema);
+const Note = mongoose.models.Note || mongoose.model("Note", noteSchema);
 
 export default Note

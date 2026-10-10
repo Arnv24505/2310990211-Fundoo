@@ -36,7 +36,7 @@ export async function POST(request: NextRequest){
             )
         }
         const user = await User.findOne({
-            email: email.tolowerCase()
+            email: email.toLowerCase()
         })
 
         if(!user){
@@ -62,7 +62,7 @@ export async function POST(request: NextRequest){
             logger.warn(
                 "Login failed: invalid password",
                 {
-                    userId:user._Id.toString(),
+                    userId:user._id.toString(),
                 }
             )
 

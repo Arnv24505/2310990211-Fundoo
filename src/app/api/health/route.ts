@@ -1,8 +1,4 @@
-import {
-  NextRequest,
-  NextResponse,
-} from "next/server";
-
+import { NextRequest, NextResponse } from "next/server";
 import { connectDB } from "@/DBConfig/dbConfig";
 import Label from "@/models/labelModel";
 import { getdatafromtoken } from "@/helpers/getdatafromtoken";

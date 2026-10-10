@@ -2,9 +2,7 @@ import { connectDB } from "@/DBConfig/dbConfig";
 import { createAccessToken, createRefreshToken, verifyRefreshToken } from "@/helpers/auth";
 import logger from "@/helpers/logger";
 import User from "@/models/userModel";
-import { createUseCacheTracker } from "next/dist/build/webpack/plugins/telemetry-plugin/use-cache-tracker-utils";
 import { NextRequest, NextResponse } from "next/server";
-import { createTestAccount } from "nodemailer";
 
 export async function POST(
     request: NextRequest
@@ -50,11 +48,11 @@ export async function POST(
         }
 
         const newAccessToken = createAccessToken(
-            user._Id.toString()
+            user._id.toString()
         )
 
         const newRefreshToken = createRefreshToken(
-            user._Id.toString()
+            user._id.toString()
         )
 
         user.refreshToken = newRefreshToken
@@ -62,7 +60,7 @@ export async function POST(
         await user.save()
 
         const response = NextResponse.json({
-            message: "Token refreshd successfully"
+            message: "Token refreshed successfully"
         })
 
         response.cookies.set(

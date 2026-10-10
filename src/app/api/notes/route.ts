@@ -4,25 +4,55 @@ import logger from "@/helpers/logger";
 import Note from "@/models/noteModel";
 import { NextRequest, NextResponse } from "next/server";
 
-export async function POST(request:NextRequest) {
-  try {
-    await connectDB()
+export async function POST(request: NextRequest) {
+  let userId: string;
 
-    const userId = getdatafromtoken(request)
+  try {
+    userId = getdatafromtoken(request);
+  } catch (error) {
+    logger.warn("Create note failed: authentication failed", error);
+
+    return NextResponse.json(
+      {
+        error: "Authentication required",
+      },
+      {
+        status: 401,
+      }
+    );
+  }
+
+  try {
+    await connectDB();
+
+    let body: {
+      title?: string;
+      content?: string;
+      labels?: string[];
+    };
+
+    try {
+      body = await request.json();
+    } catch {
+      return NextResponse.json(
+        { error: "Request body must contain valid JSON" },
+        { status: 400 }
+      );
+    }
 
     const {
       title,
       content,
-      labels =[]
-    } = await request.json();
+      labels = [],
+    } = body;
 
-    if(!title || !content){
+    if (!title || !content) {
       logger.warn(
         "Create note failed: required field missing",
         {
           userId,
         }
-      )
+      );
 
       return NextResponse.json(
         {
@@ -31,7 +61,7 @@ export async function POST(request:NextRequest) {
         {
           status: 400,
         }
-      )
+      );
     }
 
     const note = await Note.create({
@@ -39,7 +69,7 @@ export async function POST(request:NextRequest) {
       content,
       userId,
       labels,
-    })
+    });
 
     logger.info(
       "Note created successfully",
@@ -47,7 +77,7 @@ export async function POST(request:NextRequest) {
         noteId: note._id.toString(),
         userId,
       }
-    )
+    );
 
     return NextResponse.json(
       {
@@ -57,32 +87,59 @@ export async function POST(request:NextRequest) {
       {
         status: 201,
       }
-    )
+    );
   } catch (error) {
     logger.error(
       "Create note failed",
       error
-    )
+    );
+
+    if (error instanceof Error && error.name === "ValidationError") {
+      return NextResponse.json(
+        {
+          error: "Invalid note data",
+        },
+        {
+          status: 400,
+        }
+      );
+    }
 
     return NextResponse.json(
       {
-        error:"Authentication required or invalid request",
+        error: "Internal server error",
+      },
+      {
+        status: 500,
+      }
+    );
+  }
+}
+
+export async function GET(request: NextRequest) {
+  let userId: string;
+
+  try {
+    userId = getdatafromtoken(request);
+  } catch (error) {
+    logger.warn("Get notes failed: authentication failed", error);
+
+    return NextResponse.json(
+      {
+        error: "Authentication required",
       },
       {
         status: 401,
       }
-    )
+    );
   }
-}
 
-export async function GET(request:NextRequest) {
   try {
-    await connectDB()
-    const userId = getdatafromtoken(request);
+    await connectDB();
 
-    const search = request.nextUrl.searchParams.get("search")
+    const search = request.nextUrl.searchParams.get("search");
 
-    const query:any = {
+    const query: any = {
       $or: [
         {
           userId,
@@ -91,32 +148,34 @@ export async function GET(request:NextRequest) {
           collaborators: userId,
         },
       ],
-    }
+    };
 
-    if(search){
+    if (search) {
+      const escapedSearch = search.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
       query.$and = [
         {
           $or: [
             {
-              title:{
-                $regex: search,
-                $options: "i",  
+              title: {
+                $regex: escapedSearch,
+                $options: "i",
               },
             },
             {
-              content:{
-                $regex: search,
+              content: {
+                $regex: escapedSearch,
                 $options: "i",
               },
             },
           ],
         },
-      ]
+      ];
     }
 
     const notes = await Note.find(query).sort({
       createdAt: -1,
-    })
+    });
 
     logger.debug(
       "Notes retrieved",
@@ -124,24 +183,24 @@ export async function GET(request:NextRequest) {
         userId,
         count: notes.length,
       }
-    )
+    );
 
     return NextResponse.json({
       data: notes,
-    })
+    });
   } catch (error) {
     logger.error(
       "Get notes failed",
       error
-    )
+    );
 
     return NextResponse.json(
       {
-        error: "Authentication required",
+        error: "Internal server error",
       },
       {
-        status: 401
+        status: 500,
       }
-    )
+    );
   }
 }

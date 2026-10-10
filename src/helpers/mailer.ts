@@ -28,33 +28,34 @@ export const sendEmail = async ({
 
             }
 
+            const port = Number(process.env.SMTP_PORT || 587)
+
             var transporter = nodemailer.createTransport({
                 host: process.env.SMTP_HOST,
-                port: Number(
-                    process.env.SMTP_PORT || 2525
-                ),
+                port,
+                secure: port===465,
                 auth: {
                     user: process.env.SMTP_USER,
                     pass: process.env.SMTP_PASS
                 }
                 });
 
-                const path = 
-                    emailType === "VERIFY"
-                        ? "verify-email"
-                        : "reset-password";
-
                 const link = 
-                    `${process.env.DOMAIN}/api/users/${path}`+
-                    `?token=${Token}`
+                    emailType === "VERIFY"
+                        ? `${process.env.DOMAIN}/verify-email?token=${Token}`
+                        : `${process.env.DOMAIN}/reset-password?token=${Token}`;
+                
+                // const link = 
+                //     `${process.env.DOMAIN}/api/users/${path}`+
+                //     `?token=${Token}`
 
                 const mailOptions = {
-                    from: "process.env.EMAIL_FROM",
+                    from: process.env.EMAIL_FROM,
                     to: email,
                     subject: 
                         emailType==='VERIFY'
-                        ?'Verify you email'
-                        :'Reset you password',
+                        ?'Verify your email'
+                        :'Reset your password',
 
                     html: `
                         <p>
@@ -78,10 +79,13 @@ export const sendEmail = async ({
                     mailOptions
                 )
                 
-                logger.info("Email ent successfully",{
+                logger.info("Email sent", {
                     type: emailType,
                     email,
-                })
+                    accepted: response.accepted,
+                    rejected: response.rejected,
+                    server: response.response,
+                });
 
                 return response
             } catch (error:any) {

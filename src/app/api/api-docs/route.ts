@@ -1,4 +1,6 @@
+import { Content } from "next/font/google";
 import { NextResponse } from "next/server";
+import { describe } from "node:test";
 
 const swaggerSpec = {
   openapi: "3.0.0",
@@ -263,6 +265,35 @@ const swaggerSpec = {
     "/api/notes": {
       post: {
         summary: "Create a note",
+        "requestBody":{
+          "required": true,
+          "content":{
+            "application/json":{
+              "schema":{
+                type: "object",
+                required: ["title", "content"],
+                properties:{
+                  title: {
+                    type:"string",
+                    example:"Shopping list"
+                  },
+                  content: {
+                    type:"string",
+                    example: "Buy milk and bread"
+                  },
+                  labels:{
+                    type: "array",
+                    items: {
+                      type: "string",
+                      format: "objectId",
+                    },
+                    example: [],
+                  }
+                }
+              }
+            }
+          }
+        },
         security: [{ cookieAuth: [] }],
         responses: {
           "201": {
@@ -298,6 +329,35 @@ const swaggerSpec = {
 
       put: {
         summary: "Update a note",
+        "requestBody":{
+          "required": true,
+          "content":{
+            "application/json":{
+              "schema":{
+                type: "object",
+                required: ["title", "content"],
+                properties:{
+                  title: {
+                    type:"string",
+                    example:"Shopping list"
+                  },
+                  content: {
+                    type:"string",
+                    example: "Buy milk and bread"
+                  },
+                  labels:{
+                    type: "array",
+                    items: {
+                      type: "string",
+                      format: "objectId",
+                    },
+                    example: [],
+                  }
+                }
+              }
+            }
+          }
+        },
         security: [{ cookieAuth: [] }],
         parameters: [
           {
@@ -315,7 +375,7 @@ const swaggerSpec = {
           },
         },
       },
-
+      
       delete: {
         summary: "Delete a note",
         security: [{ cookieAuth: [] }],
@@ -336,8 +396,41 @@ const swaggerSpec = {
         },
       },
     },
-
+    
     "/api/labels": {
+      post: {
+        summary: "Create a label",
+        "requestBody":{
+          "required": true,
+          "content":{
+            "application/json":{
+              "schema":{
+                type: "object",
+                required: ["name"],
+                properties:{
+                  name:{
+                        type: String,
+                        example: "Work"
+                      },
+                }
+              }
+            }
+          }
+        },
+        security: [{ cookieAuth: [] }],
+        responses: {
+          "201": {
+            description: "Label created",
+          },
+          "400": {
+            description: "Invalid request",
+          },
+          "401": {
+            description: "Authentication required",
+          }
+        },
+      },
+
       get: {
         summary: "Get all labels",
         security: [{ cookieAuth: [] }],
@@ -345,18 +438,12 @@ const swaggerSpec = {
           "200": {
             description: "Labels retrieved",
           },
+          "401": {
+            description: "Authentication required"
+          }
         },
       },
 
-      post: {
-        summary: "Create a label",
-        security: [{ cookieAuth: [] }],
-        responses: {
-          "201": {
-            description: "Label created",
-          },
-        },
-      },
     },
   },
 };

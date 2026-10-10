@@ -34,18 +34,18 @@ export async function POST(request: NextRequest){
                 }
             )
 
-            logger.debug(
-                "Current user retrieved",
-                {
-                    userId,
-                }
-            )
-
-            return NextResponse.json({
-                message: "User Found",
-                data: user,
-            })
         }
+        logger.debug(
+            "Current user retrieved",
+            {
+                userId,
+            }
+        )
+
+        return NextResponse.json({
+            message: "User Found",
+            data: user,
+        })
     } catch (error) {
         logger.error(
             "Get current user failed",
