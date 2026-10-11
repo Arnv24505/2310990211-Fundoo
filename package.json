@@ -17,7 +17,9 @@
     "nodemailer": "^10.0.1",
     "react": "19.2.8",
     "react-dom": "19.2.8",
-    "swagger-ui-dist": "^5.32.15"
+    "react-toastify": "^11.1.0",
+    "swagger-ui-dist": "^5.32.15",
+    "toaster-js": "^2.2.3"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",

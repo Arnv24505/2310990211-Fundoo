@@ -1,6 +1,7 @@
 "use client"
 
 import { api, Note } from "@/lib/api"
+import { toast } from "react-toastify"
 
 export default function NoteCard({
     note,
@@ -11,13 +12,14 @@ export default function NoteCard({
     onChange: () => Promise<void>
     onEdit: (n:Note) => void
 }) {
-    async function act(action: string, extra={}){
+    async function act(action: string, message: string, extra={}){
         try{
             await api(`/notes/${note._id}`, "PATCH", {action, ...extra})
+            toast.success(message)
             onChange()
         }
         catch(e) {
-            alert((e as Error).message)
+            toast.error((e as Error).message)
         }
     }
 
@@ -34,7 +36,7 @@ export default function NoteCard({
 
     function addCollaborator(){
         const email = prompt("Collaborator's email")
-        if(email) act("add-collaborator", {addCollaborator: email})
+        if(email) act("add-collaborator", "collaborator added", {addCollaborator: email})
     }
 
     return (
@@ -46,16 +48,16 @@ export default function NoteCard({
             <div className="mt-2 flex flex-wrap gap-2 text-sm">
                 { note.isTrashed?(
                     <>
-                        <button onClick={() => act("restore")}>Restore</button>
+                        <button onClick={() => act("restore", "Note restored")}>Restore</button>
                         <button onClick={remove}>Delete forever</button>
                     </>
                 ):(
                     <>
                         <button onClick={() => onEdit(note)}>Edit</button>
-                        <button onClick={() => act(note.isArchived ? "unarchive": "archive")}>
+                        <button onClick={() => act(note.isArchived ? "unarchive": "archive", note.isArchived ? "Note unarchived": "Note archived")}>
                             {note.isArchived ? "Unarchive":"Archive"}
                         </button>
-                        <button onClick={() => act("trash")}>Trash</button>
+                        <button onClick={() => act("trash", "Moved to trash")}>Trash</button>
                         <button onClick={addCollaborator}>Collaborate</button>
                     </>
                 )}
