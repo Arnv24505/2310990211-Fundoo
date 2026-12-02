@@ -83,10 +83,10 @@ export async function PUT(request:NextRequest, context: Context) {
 
     const userId = getdatafromtoken(request);
     const {id} = await context.params
-    const note = await Note.findOne({
-      _id: id,
+    const note = await findNote(
+      id,
       userId
-    })
+    )
     
     
     if(!note){
