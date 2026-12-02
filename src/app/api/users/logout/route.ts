@@ -22,9 +22,19 @@ export async function POST(request:NextRequest) {
         )?.value
 
         if(refreshToken){
-            try {
-                const decoded = jwt.verify(refreshToken, refreshTokenSecret) as {id: String}
+            let decoded: {id: string} | undefined
 
+            try {
+                decoded = jwt.verify(refreshToken, refreshTokenSecret) as {id: string}
+            } catch (error) {
+                if (!(error instanceof jwt.JsonWebTokenError)) {
+                    throw error
+                }
+
+                logger.debug("Refresh Token already expired")
+            }
+
+            if (decoded?.id) {
                 await User.findByIdAndUpdate(
                     decoded.id,
                     {
@@ -33,29 +43,26 @@ export async function POST(request:NextRequest) {
                         },
                     }
                 )
-            } catch (error) {
-                logger.debug("Refresh Token already expired")
-
-                const response = NextResponse.json({
-                    message: "Logout successfully",
-                    success: true,
-                })
-
-                response.cookies.set(
-                    "refreshToken",
-                    "",
-                    {
-                        httpOnly: true,
-                        expires: new Date(0),
-                        path:"/"
-                    }
-                )
-
-                logger.info("User logged out succcessfully")
-
-                return response
             }
         }
+
+        const response = NextResponse.json({
+            message: "Logout successfully",
+            success: true,
+        })
+
+        for (const name of ["token", "refreshToken"]) {
+            response.cookies.set(name, "", {
+                httpOnly: true,
+                secure: process.env.NODE_ENV === "production",
+                sameSite: "lax",
+                expires: new Date(0),
+                path: "/",
+            })
+        }
+
+        logger.info("User logged out successfully")
+        return response
     } catch (error) {
         logger.error(
             "Logout Failed",

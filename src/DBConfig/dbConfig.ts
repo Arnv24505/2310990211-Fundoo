@@ -23,8 +23,8 @@ globalWithMongoose.mongoose=cached
 
 
 export async function connectDB(){
-    if(cached.conn){
-        return cached.conn;
+    if (mongoose.connection.readyState === 1) {
+        return mongoose;
     }
 
     if(!cached.promise){
