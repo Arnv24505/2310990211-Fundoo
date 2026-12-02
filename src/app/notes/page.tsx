@@ -100,7 +100,7 @@ export default function NotesPage(){
 
                 <section aria-label="Note collections">
                     <div className="mb-5 flex flex-col justify-between gap-4 border-b border-line sm:flex-row sm:items-center">
-                        <div className="flex items-center gap-1 overflow-x-auto">
+                        <div className="flex flex-wrap items-center gap-1">
                     {(["notes", "archive", "trash"] as Tab[]).map((t)=>(
                         <button
                             key={t}

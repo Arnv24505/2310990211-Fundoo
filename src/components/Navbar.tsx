@@ -4,9 +4,34 @@ import { toast } from "react-toastify";
 import { api } from "@/lib/api";
 import Link from "next/link";
 import { useRouter } from "next/navigation"
+import { useEffect, useState } from "react"
+
+type UserProfile = {
+    username: string
+    email: string
+}
 
 export default function NavBar(){
     const router = useRouter();
+    const [profile, setProfile] = useState<UserProfile>()
+
+    useEffect(() => {
+        let isCurrent = true
+
+        const loadProfile = async () => {
+            try {
+                const response: {data: UserProfile} = await api("/users/me", "POST")
+                if (isCurrent) setProfile(response.data)
+            } catch (error) {
+                if (isCurrent) toast.error((error as Error).message)
+            }
+        }
+
+        void loadProfile()
+        return () => {
+            isCurrent = false
+        }
+    }, [])
 
     async function logout() {
         try {
@@ -30,12 +55,19 @@ export default function NavBar(){
                     <span className="text-[19px] font-bold tracking-tight text-slate-800">fundoo<span className="text-amber-500">.</span></span>
                 </Link>
                 <div className="flex items-center gap-3">
-                    <span className="hidden text-sm text-slate-500 sm:block">A little space for your thoughts</span>
-                    <span className="hidden h-6 w-px bg-line sm:block" />
+                    <div className="flex min-w-0 items-center gap-2" title={profile ? `${profile.username} · ${profile.email}` : "Loading profile"}>
+                        <span className="grid size-9 shrink-0 place-items-center rounded-full bg-amber-100 text-sm font-bold text-amber-800">
+                            {profile?.username.charAt(0).toUpperCase() ?? "?"}
+                        </span>
+                        <div className="max-[360px]:hidden min-w-0 max-w-20">
+                            <p className="truncate text-xs font-semibold text-slate-800">{profile?.username ?? "Loading profile"}</p>
+                            <p className="truncate text-[11px] text-slate-500">{profile?.email ?? ""}</p>
+                        </div>
+                    </div>
                     <button
                         type="button"
                         onClick={logout}
-                        className="rounded-xl border border-line px-4 py-2 text-sm font-semibold text-slate-600 transition hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900"
+                        className="shrink-0 rounded-xl border border-line px-3 py-2 text-sm font-semibold text-slate-600 transition hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900 sm:px-4"
                     >
                         Log out
                     </button>
