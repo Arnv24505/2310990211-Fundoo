@@ -126,7 +126,7 @@ export default function NotesPage(){
                     </div>
 
                     {shown.length > 0 ? (
-                        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                        <div className="grid items-start gap-4 sm:grid-cols-2 xl:grid-cols-3">
                             {shown.map((n) => (
                                 <NoteCard key={n._id} note={n} onChange={load} onEdit={setEditing} />
                             ))}
